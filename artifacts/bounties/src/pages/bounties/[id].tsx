@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { ArrowLeft, Clock, Shield, Flag, FileText, CheckCircle, XCircle } from "lucide-react";
 import { RepoLink } from "@/components/repo-link";
+import { BountyDescription } from "@/components/bounty-description";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -174,9 +175,9 @@ export const BountyDetail = () => {
             </div>
           </div>
 
-          <div className="prose prose-invert max-w-none">
-            <h3 className="text-xl font-bold uppercase tracking-tight mb-4 border-b-2 border-border pb-2 inline-block">Task Description</h3>
-            <p className="whitespace-pre-wrap text-lg leading-relaxed text-foreground/90">{bounty.description}</p>
+          <div className="space-y-4">
+            <h3 className="text-xl font-bold uppercase tracking-tight border-b-2 border-border pb-2 inline-block">Task Description</h3>
+            <BountyDescription text={bounty.description} />
           </div>
 
           {/* Submissions Section */}
