@@ -3,13 +3,19 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Bounties platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: bounties
+    description: Bounty operations
+  - name: submissions
+    description: Submission operations
+  - name: stats
+    description: Stats and aggregates
 paths:
   /healthz:
     get:
@@ -24,6 +30,249 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /bounties:
+    get:
+      operationId: listBounties
+      tags: [bounties]
+      summary: List bounties
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, claimed, completed, expired]
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bounties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bounty"
+    post:
+      operationId: createBounty
+      tags: [bounties]
+      summary: Create a bounty
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BountyInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bounty"
+
+  /bounties/featured:
+    get:
+      operationId: listFeaturedBounties
+      tags: [bounties]
+      summary: Get top featured open bounties
+      responses:
+        "200":
+          description: Featured bounties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bounty"
+
+  /bounties/{id}:
+    get:
+      operationId: getBounty
+      tags: [bounties]
+      summary: Get a bounty by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bounty found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bounty"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBounty
+      tags: [bounties]
+      summary: Update a bounty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BountyUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bounty"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteBounty
+      tags: [bounties]
+      summary: Delete a bounty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /bounties/{id}/claim:
+    post:
+      operationId: claimBounty
+      tags: [bounties]
+      summary: Claim a bounty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimInput"
+      responses:
+        "200":
+          description: Claimed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bounty"
+        "400":
+          description: Already claimed or not open
+        "404":
+          description: Not found
+
+  /bounties/{id}/submissions:
+    get:
+      operationId: listSubmissions
+      tags: [submissions]
+      summary: List submissions for a bounty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Submissions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Submission"
+    post:
+      operationId: createSubmission
+      tags: [submissions]
+      summary: Submit work for a bounty
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionInput"
+      responses:
+        "201":
+          description: Submission created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "404":
+          description: Not found
+
+  /bounties/{id}/submissions/{submissionId}:
+    patch:
+      operationId: reviewSubmission
+      tags: [submissions]
+      summary: Approve or reject a submission
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: submissionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmissionReview"
+      responses:
+        "200":
+          description: Reviewed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Submission"
+        "404":
+          description: Not found
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get platform-wide stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +283,153 @@ components:
       required:
         - status
 
+    Bounty:
+      type: object
+      required: [id, title, description, reward, currency, status, category, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        reward:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum: [open, claimed, completed, expired]
+        category:
+          type: string
+        claimedBy:
+          type: ["string", "null"]
+        deadline:
+          type: ["string", "null"]
+        submissionCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BountyInput:
+      type: object
+      required: [title, description, reward, currency, category]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+          minLength: 1
+        reward:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          default: USD
+        category:
+          type: string
+        deadline:
+          type: ["string", "null"]
+
+    BountyUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        reward:
+          type: number
+          minimum: 0
+        category:
+          type: string
+        deadline:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [open, claimed, completed, expired]
+
+    ClaimInput:
+      type: object
+      required: [claimedBy]
+      properties:
+        claimedBy:
+          type: string
+          minLength: 1
+
+    Submission:
+      type: object
+      required: [id, bountyId, submittedBy, content, status, createdAt]
+      properties:
+        id:
+          type: integer
+        bountyId:
+          type: integer
+        submittedBy:
+          type: string
+        content:
+          type: string
+        url:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        reviewNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SubmissionInput:
+      type: object
+      required: [submittedBy, content]
+      properties:
+        submittedBy:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+        url:
+          type: ["string", "null"]
+
+    SubmissionReview:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+        reviewNote:
+          type: ["string", "null"]
+
+    PlatformStats:
+      type: object
+      required: [totalBounties, openBounties, completedBounties, totalRewardPosted, totalRewardPaid, categoryCounts]
+      properties:
+        totalBounties:
+          type: integer
+        openBounties:
+          type: integer
+        completedBounties:
+          type: integer
+        totalRewardPosted:
+          type: number
+        totalRewardPaid:
+          type: number
+        categoryCounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+
+    CategoryCount:
+      type: object
+      required: [category, count]
+      properties:
+        category:
+          type: string
+        count:
+          type: integer

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Bounties"
+version = "1.0.0"
+id = "artifacts/bounties"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24857
+
+[services.development]
+run = "pnpm --filter @workspace/bounties run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/bounties", "run", "build" ]
+publicDir = "artifacts/bounties/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24857"
+BASE_PATH = "/"
