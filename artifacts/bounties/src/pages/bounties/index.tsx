@@ -12,7 +12,7 @@ import { ListBountiesStatus } from "@workspace/api-zod/src/generated/types/listB
 
 export const BountiesList = () => {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ListBountiesStatus | "all">("all");
+  const [status, setStatus] = useState<ListBountiesStatus | "all">("open");
   const [category, setCategory] = useState<string>("all");
 
   const { data: bounties, isLoading } = useListBounties({
