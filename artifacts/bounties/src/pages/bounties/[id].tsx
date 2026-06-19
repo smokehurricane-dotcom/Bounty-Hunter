@@ -8,6 +8,7 @@ import * as z from "zod";
 import { ArrowLeft, Clock, Shield, Flag, FileText, CheckCircle, XCircle } from "lucide-react";
 import { RepoLink } from "@/components/repo-link";
 import { BountyDescription } from "@/components/bounty-description";
+import { JudgmentPanel } from "@/components/judgment-panel";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -393,6 +394,16 @@ export const BountyDetail = () => {
               </div>
             )}
           </div>
+
+          {/* Judgment Panel */}
+          <JudgmentPanel bounty={{
+            title: bounty.title,
+            description: bounty.description,
+            category: bounty.category,
+            reward: bounty.reward,
+            currency: bounty.currency,
+            repoUrl: bounty.repoUrl,
+          }} />
         </div>
       </div>
     </div>
