@@ -20,6 +20,7 @@ import {
   Flag,
   ExternalLink,
   Pencil,
+  SlidersHorizontal,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ export function Earn() {
   const [editHandleOpen, setEditHandleOpen] = useState(false);
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [submittingId, setSubmittingId] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   const { data: openBounties, isLoading: openLoading } = useListBounties({ status: "open" });
   const { data: claimedBounties, isLoading: claimedLoading } = useListBounties({ status: "claimed" });
@@ -116,7 +118,11 @@ export function Earn() {
     );
   };
 
-  const sortedOpen = [...(openBounties ?? [])].sort((a, b) => b.reward - a.reward);
+  const allOpen = [...(openBounties ?? [])].sort((a, b) => b.reward - a.reward);
+  const categories = Array.from(new Set(allOpen.map((b) => b.category))).sort();
+  const sortedOpen = selectedCategory === "all"
+    ? allOpen
+    : allOpen.filter((b) => b.category === selectedCategory);
 
   return (
     <div className="container mx-auto px-4 md:px-8 py-8 flex flex-col gap-10">
@@ -223,12 +229,47 @@ export function Earn() {
 
       {/* Open Bounties */}
       <section>
-        <h2 className="text-xl font-bold uppercase tracking-tight mb-4">
-          Open Bounties
-          <span className="font-mono text-sm text-muted-foreground font-normal ml-2">
-            — sorted by reward
-          </span>
-        </h2>
+        <div className="flex flex-col gap-4 mb-5">
+          <h2 className="text-xl font-bold uppercase tracking-tight">
+            Open Bounties
+            <span className="font-mono text-sm text-muted-foreground font-normal ml-2">
+              — sorted by reward
+            </span>
+          </h2>
+
+          {/* Category filter chips */}
+          {!openLoading && categories.length > 0 && (
+            <div className="flex items-center gap-2 flex-wrap">
+              <SlidersHorizontal className="h-4 w-4 text-muted-foreground shrink-0" />
+              <button
+                onClick={() => setSelectedCategory("all")}
+                className={`px-3 py-1 rounded-sm border-2 font-mono text-xs uppercase font-bold transition-colors ${
+                  selectedCategory === "all"
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                }`}
+              >
+                All ({allOpen.length})
+              </button>
+              {categories.map((cat) => {
+                const count = allOpen.filter((b) => b.category === cat).length;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-3 py-1 rounded-sm border-2 font-mono text-xs uppercase font-bold transition-colors ${
+                      selectedCategory === cat
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
+                    }`}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
         {openLoading ? (
           <div className="flex flex-col gap-3">
