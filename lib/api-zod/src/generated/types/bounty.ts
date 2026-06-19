@@ -19,6 +19,8 @@ export interface Bounty {
   claimedBy?: string | null;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
   submissionCount?: number;
   createdAt: string;
   updatedAt?: string;

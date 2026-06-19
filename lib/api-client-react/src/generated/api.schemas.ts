@@ -31,6 +31,8 @@ export interface Bounty {
   claimedBy?: string | null;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
   submissionCount?: number;
   createdAt: string;
   updatedAt?: string;
@@ -47,6 +49,8 @@ export interface BountyInput {
   category: string;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
 }
 
 export type BountyUpdateStatus = typeof BountyUpdateStatus[keyof typeof BountyUpdateStatus];
@@ -68,6 +72,8 @@ export interface BountyUpdate {
   category?: string;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
   status?: BountyUpdateStatus;
 }
 

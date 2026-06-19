@@ -17,4 +17,6 @@ export interface BountyInput {
   category: string;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
 }

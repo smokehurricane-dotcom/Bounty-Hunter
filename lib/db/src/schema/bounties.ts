@@ -12,6 +12,7 @@ export const bountiesTable = pgTable("bounties", {
   category: text("category").notNull(),
   claimedBy: text("claimed_by"),
   deadline: text("deadline"),
+  repoUrl: text("repo_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

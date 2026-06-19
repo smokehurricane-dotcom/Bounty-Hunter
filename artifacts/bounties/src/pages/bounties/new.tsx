@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Github } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
@@ -21,6 +21,7 @@ const formSchema = z.object({
   currency: z.string().min(1, "Currency is required"),
   category: z.string().min(1, "Category is required"),
   deadline: z.string().optional(),
+  repoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -41,6 +42,7 @@ export const BountyNew = () => {
       currency: "USD",
       category: "engineering",
       deadline: "",
+      repoUrl: "",
     },
   });
 
@@ -53,6 +55,7 @@ export const BountyNew = () => {
         currency: values.currency,
         category: values.category,
         deadline: values.deadline || null,
+        repoUrl: values.repoUrl || null,
       }
     }, {
       onSuccess: (data) => {
@@ -206,6 +209,26 @@ export const BountyNew = () => {
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="repoUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="font-mono uppercase text-xs flex items-center gap-2">
+                      <Github className="h-3.5 w-3.5" /> Code / Repo URL (Optional)
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="https://github.com/org/repo/blob/main/src/broken-file.ts"
+                        className="rounded-sm border-2 focus-visible:ring-primary h-12 font-mono text-sm"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className="pt-6 border-t-2 border-border mt-8 flex justify-end">
                 <Button 

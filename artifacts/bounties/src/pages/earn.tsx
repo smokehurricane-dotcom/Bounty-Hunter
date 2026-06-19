@@ -212,11 +212,19 @@ export function Earn() {
                     >
                       <div className="skew-x-[8deg]">Submit Work</div>
                     </Button>
-                    <Link href={`/bounties/${bounty.id}`}>
-                      <Button size="sm" variant="outline" className="rounded-sm border-2 h-10 w-10 p-0">
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
-                    </Link>
+                    {bounty.repoUrl ? (
+                      <a href={bounty.repoUrl} target="_blank" rel="noreferrer">
+                        <Button size="sm" variant="outline" className="rounded-sm border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground h-10 w-10 p-0" title="View Code">
+                          <Github className="h-4 w-4" />
+                        </Button>
+                      </a>
+                    ) : (
+                      <Link href={`/bounties/${bounty.id}`}>
+                        <Button size="sm" variant="outline" className="rounded-sm border-2 h-10 w-10 p-0" title="View Details">
+                          <ExternalLink className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}

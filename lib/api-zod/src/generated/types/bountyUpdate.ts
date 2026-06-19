@@ -16,5 +16,7 @@ export interface BountyUpdate {
   category?: string;
   /** @nullable */
   deadline?: string | null;
+  /** @nullable */
+  repoUrl?: string | null;
   status?: BountyUpdateStatus;
 }

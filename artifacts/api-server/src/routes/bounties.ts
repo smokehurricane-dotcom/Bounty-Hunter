@@ -30,6 +30,7 @@ function formatBounty(b: typeof bountiesTable.$inferSelect, submissionCount = 0)
     category: b.category,
     claimedBy: b.claimedBy ?? null,
     deadline: b.deadline ?? null,
+    repoUrl: b.repoUrl ?? null,
     submissionCount,
     createdAt: b.createdAt.toISOString(),
     updatedAt: b.updatedAt.toISOString(),
@@ -106,6 +107,7 @@ router.post("/bounties", async (req, res) => {
       currency: data.currency ?? "USD",
       category: data.category,
       deadline: data.deadline ?? null,
+      repoUrl: data.repoUrl ?? null,
       status: "open",
     })
     .returning();
@@ -184,6 +186,7 @@ router.patch("/bounties/:id", async (req, res) => {
   if (data.reward !== undefined) updateData.reward = String(data.reward);
   if (data.category !== undefined) updateData.category = data.category;
   if (data.deadline !== undefined) updateData.deadline = data.deadline;
+  if (data.repoUrl !== undefined) updateData.repoUrl = data.repoUrl;
   if (data.status !== undefined) updateData.status = data.status;
 
   const [updated] = await db

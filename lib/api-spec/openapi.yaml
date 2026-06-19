@@ -306,6 +306,8 @@ components:
           type: ["string", "null"]
         deadline:
           type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
         submissionCount:
           type: integer
         createdAt:
@@ -333,6 +335,8 @@ components:
           type: string
         deadline:
           type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
 
     BountyUpdate:
       type: object
@@ -348,6 +352,8 @@ components:
         category:
           type: string
         deadline:
+          type: ["string", "null"]
+        repoUrl:
           type: ["string", "null"]
         status:
           type: string

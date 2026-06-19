@@ -36,6 +36,7 @@ export const ListBountiesResponseItem = zod.object({
   "category": zod.string(),
   "claimedBy": zod.string().nullish(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "submissionCount": zod.number().optional(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -58,7 +59,8 @@ export const CreateBountyBody = zod.object({
   "reward": zod.number().min(createBountyBodyRewardMin),
   "currency": zod.string().default(createBountyBodyCurrencyDefault),
   "category": zod.string(),
-  "deadline": zod.string().nullish()
+  "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish()
 })
 
 
@@ -75,6 +77,7 @@ export const ListFeaturedBountiesResponseItem = zod.object({
   "category": zod.string(),
   "claimedBy": zod.string().nullish(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "submissionCount": zod.number().optional(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -99,6 +102,7 @@ export const GetBountyResponse = zod.object({
   "category": zod.string(),
   "claimedBy": zod.string().nullish(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "submissionCount": zod.number().optional(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -123,6 +127,7 @@ export const UpdateBountyBody = zod.object({
   "reward": zod.number().min(updateBountyBodyRewardMin).optional(),
   "category": zod.string().optional(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "status": zod.enum(['open', 'claimed', 'completed', 'expired']).optional()
 })
 
@@ -136,6 +141,7 @@ export const UpdateBountyResponse = zod.object({
   "category": zod.string(),
   "claimedBy": zod.string().nullish(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "submissionCount": zod.number().optional(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
@@ -174,6 +180,7 @@ export const ClaimBountyResponse = zod.object({
   "category": zod.string(),
   "claimedBy": zod.string().nullish(),
   "deadline": zod.string().nullish(),
+  "repoUrl": zod.string().nullish(),
   "submissionCount": zod.number().optional(),
   "createdAt": zod.string(),
   "updatedAt": zod.string().optional()
