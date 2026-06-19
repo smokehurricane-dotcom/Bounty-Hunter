@@ -22,6 +22,7 @@ import {
   Pencil,
   SlidersHorizontal,
 } from "lucide-react";
+import { RepoLink } from "@/components/repo-link";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -213,11 +214,7 @@ export function Earn() {
                       <div className="skew-x-[8deg]">Submit Work</div>
                     </Button>
                     {bounty.repoUrl ? (
-                      <a href={bounty.repoUrl} target="_blank" rel="noreferrer">
-                        <Button size="sm" variant="outline" className="rounded-sm border-2 border-primary text-primary hover:bg-primary hover:text-primary-foreground h-10 w-10 p-0" title="View Code">
-                          <Github className="h-4 w-4" />
-                        </Button>
-                      </a>
+                      <RepoLink url={bounty.repoUrl} variant="icon" />
                     ) : (
                       <Link href={`/bounties/${bounty.id}`}>
                         <Button size="sm" variant="outline" className="rounded-sm border-2 h-10 w-10 p-0" title="View Details">

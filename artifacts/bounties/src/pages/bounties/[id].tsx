@@ -5,7 +5,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { ArrowLeft, Clock, Shield, Flag, FileText, CheckCircle, XCircle, Github } from "lucide-react";
+import { ArrowLeft, Clock, Shield, Flag, FileText, CheckCircle, XCircle } from "lucide-react";
+import { RepoLink } from "@/components/repo-link";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -168,15 +169,7 @@ export const BountyDetail = () => {
                 </div>
               )}
               {bounty.repoUrl && (
-                <a
-                  href={bounty.repoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-primary font-bold hover:underline ml-auto"
-                >
-                  <Github className="h-4 w-4" />
-                  View Code
-                </a>
+                <RepoLink url={bounty.repoUrl} variant="inline" />
               )}
             </div>
           </div>
