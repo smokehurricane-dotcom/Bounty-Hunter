@@ -21,8 +21,13 @@ import {
   ExternalLink,
   Pencil,
   SlidersHorizontal,
+  Zap,
+  EyeOff,
+  Eye,
+  AlertTriangle,
 } from "lucide-react";
 import { RepoLink } from "@/components/repo-link";
+import { scoreBounty, scoreLabel } from "@/lib/fit-score";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +49,13 @@ const submitSchema = z.object({
   url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
 });
 
+const SCORE_STYLES: Record<string, { bg: string; text: string; border: string; label: string }> = {
+  hot:  { bg: "bg-primary/20",       text: "text-primary",         border: "border-primary",       label: "HOT MATCH" },
+  good: { bg: "bg-green-500/15",     text: "text-green-400",       border: "border-green-500",     label: "GOOD FIT" },
+  ok:   { bg: "bg-yellow-500/15",    text: "text-yellow-400",      border: "border-yellow-500/60", label: "POSSIBLE" },
+  low:  { bg: "bg-zinc-800/60",      text: "text-muted-foreground", border: "border-border",       label: "LOW FIT" },
+};
+
 export function Earn() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -55,6 +67,8 @@ export function Earn() {
   const [claimingId, setClaimingId] = useState<number | null>(null);
   const [submittingId, setSubmittingId] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [hideRed, setHideRed] = useState(true);
+  const [sortByScore, setSortByScore] = useState(true);
 
   const { data: openBounties, isLoading: openLoading } = useListBounties({ status: "open" });
   const { data: claimedBounties, isLoading: claimedLoading } = useListBounties({ status: "claimed" });
@@ -119,11 +133,22 @@ export function Earn() {
     );
   };
 
-  const allOpen = [...(openBounties ?? [])].sort((a, b) => b.reward - a.reward);
-  const categories = Array.from(new Set(allOpen.map((b) => b.category))).sort();
-  const sortedOpen = selectedCategory === "all"
-    ? allOpen
-    : allOpen.filter((b) => b.category === selectedCategory);
+  const scoredOpen = (openBounties ?? []).map((b) => ({
+    ...b,
+    fit: scoreBounty({ title: b.title, description: b.description, category: b.category, repoUrl: b.repoUrl }),
+  }));
+
+  const categories = Array.from(new Set(scoredOpen.map((b) => b.category))).sort();
+
+  const filtered = scoredOpen
+    .filter((b) => selectedCategory === "all" || b.category === selectedCategory)
+    .filter((b) => !hideRed || !b.fit.isRedFlagged);
+
+  const sorted = [...filtered].sort((a, b) =>
+    sortByScore ? b.fit.score - a.fit.score : b.reward - a.reward
+  );
+
+  const redCount = scoredOpen.filter((b) => b.fit.isRedFlagged).length;
 
   return (
     <div className="container mx-auto px-4 md:px-8 py-8 flex flex-col gap-10">
@@ -235,12 +260,39 @@ export function Earn() {
       {/* Open Bounties */}
       <section>
         <div className="flex flex-col gap-4 mb-5">
-          <h2 className="text-xl font-bold uppercase tracking-tight">
-            Open Bounties
-            <span className="font-mono text-sm text-muted-foreground font-normal ml-2">
-              — sorted by reward
-            </span>
-          </h2>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <h2 className="text-xl font-bold uppercase tracking-tight">
+              Open Bounties
+              <span className="font-mono text-sm text-muted-foreground font-normal ml-2">
+                — {sortByScore ? "sorted by fit score" : "sorted by reward"}
+              </span>
+            </h2>
+
+            {/* Controls */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                onClick={() => setSortByScore((v) => !v)}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-sm border-2 font-mono text-xs uppercase font-bold transition-colors ${
+                  sortByScore
+                    ? "border-primary bg-primary/10 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/50"
+                }`}
+              >
+                <Zap className="h-3 w-3" /> Fit Score
+              </button>
+              <button
+                onClick={() => setHideRed((v) => !v)}
+                className={`flex items-center gap-1.5 px-3 py-1 rounded-sm border-2 font-mono text-xs uppercase font-bold transition-colors ${
+                  hideRed
+                    ? "border-red-500/60 bg-red-500/10 text-red-400"
+                    : "border-border bg-card text-muted-foreground hover:border-red-500/50"
+                }`}
+              >
+                {hideRed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                {hideRed ? `${redCount} hidden` : "Show all"}
+              </button>
+            </div>
+          </div>
 
           {/* Category filter chips */}
           {!openLoading && categories.length > 0 && (
@@ -254,10 +306,10 @@ export function Earn() {
                     : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground"
                 }`}
               >
-                All ({allOpen.length})
+                All ({scoredOpen.filter((b) => !hideRed || !b.fit.isRedFlagged).length})
               </button>
               {categories.map((cat) => {
-                const count = allOpen.filter((b) => b.category === cat).length;
+                const count = scoredOpen.filter((b) => b.category === cat && (!hideRed || !b.fit.isRedFlagged)).length;
                 return (
                   <button
                     key={cat}
@@ -282,72 +334,118 @@ export function Earn() {
               <Skeleton key={i} className="h-24 w-full rounded-sm" />
             ))}
           </div>
-        ) : sortedOpen.length === 0 ? (
+        ) : sorted.length === 0 ? (
           <div className="py-20 text-center border-2 border-dashed border-border rounded-sm bg-card/50">
             <CheckCircle className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-50" />
-            <h3 className="text-lg font-bold uppercase tracking-tight">All bounties claimed</h3>
-            <p className="text-muted-foreground font-mono text-sm mt-2">Check back soon for new opportunities.</p>
+            <h3 className="text-lg font-bold uppercase tracking-tight">No bounties found</h3>
+            <p className="text-muted-foreground font-mono text-sm mt-2">
+              {hideRed && redCount > 0 ? `${redCount} red-flagged bounties hidden.` : "Check back soon."}
+            </p>
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {sortedOpen.map((bounty, i) => (
-              <div
-                key={bounty.id}
-                className="group flex flex-col md:flex-row md:items-center gap-0 rounded-sm border-2 border-border bg-card hover:border-primary/40 transition-colors overflow-hidden"
-              >
-                {/* Rank */}
-                <div className="hidden md:flex items-center justify-center w-14 shrink-0 self-stretch border-r-2 border-border bg-secondary/30 font-mono text-xl font-bold text-muted-foreground">
-                  {i + 1}
-                </div>
+            {sorted.map((bounty) => {
+              const fit = bounty.fit;
+              const level = scoreLabel(fit.score);
+              const style = SCORE_STYLES[level];
 
-                {/* Info */}
-                <div className="flex-1 p-5 flex flex-col gap-1.5 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Badge variant="outline" className="rounded-sm font-mono text-[10px] uppercase bg-secondary/50">
-                      {bounty.category}
-                    </Badge>
-                    {bounty.deadline && (
-                      <span className="font-mono text-xs text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        Due {new Date(bounty.deadline).toLocaleDateString()}
-                      </span>
+              return (
+                <div
+                  key={bounty.id}
+                  className={`group flex flex-col md:flex-row md:items-stretch gap-0 rounded-sm border-2 bg-card transition-colors overflow-hidden ${
+                    fit.isRedFlagged
+                      ? "border-red-900/50 hover:border-red-700/60"
+                      : level === "hot"
+                      ? "border-primary/60 hover:border-primary"
+                      : "border-border hover:border-primary/40"
+                  }`}
+                >
+                  {/* Fit Score Column */}
+                  <div
+                    className={`flex flex-col items-center justify-center w-20 shrink-0 self-stretch border-r-2 ${style.border} ${style.bg} px-2 py-3 gap-1`}
+                  >
+                    <span className={`text-2xl font-bold tabular-nums ${style.text}`}>{fit.score}</span>
+                    <span className={`font-mono text-[9px] uppercase font-bold leading-none text-center ${style.text} opacity-80`}>
+                      {style.label}
+                    </span>
+                  </div>
+
+                  {/* Info */}
+                  <div className="flex-1 p-5 flex flex-col gap-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className="rounded-sm font-mono text-[10px] uppercase bg-secondary/50">
+                        {bounty.category}
+                      </Badge>
+                      {bounty.deadline && (
+                        <span className="font-mono text-xs text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          Due {new Date(bounty.deadline).toLocaleDateString()}
+                        </span>
+                      )}
+                      {fit.isRedFlagged && (
+                        <span className="flex items-center gap-1 font-mono text-[10px] uppercase text-red-400 border border-red-700/50 bg-red-900/20 px-2 py-0.5 rounded-sm">
+                          <AlertTriangle className="h-2.5 w-2.5" /> Red Flag
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">
+                      {bounty.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground line-clamp-1">{bounty.description}</p>
+
+                    {/* Green match tags */}
+                    {fit.greenMatches.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {fit.greenMatches.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-1.5 py-0.5 rounded-sm bg-green-900/30 border border-green-700/40 text-green-400 font-mono text-[10px] uppercase"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                        {fit.redReasons.map((reason) => (
+                          <span
+                            key={reason}
+                            className="px-1.5 py-0.5 rounded-sm bg-red-900/20 border border-red-700/30 text-red-400 font-mono text-[10px] uppercase"
+                          >
+                            ✕ {reason}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  <h3 className="font-bold text-lg group-hover:text-primary transition-colors line-clamp-1">
-                    {bounty.title}
-                  </h3>
-                  <p className="text-sm text-muted-foreground line-clamp-1">{bounty.description}</p>
-                </div>
 
-                {/* Reward + actions */}
-                <div className="flex items-center gap-4 px-5 py-4 border-t-2 md:border-t-0 md:border-l-2 border-border bg-secondary/10 shrink-0">
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-primary">{bounty.reward}</div>
-                    <div className="text-xs font-mono text-muted-foreground">{bounty.currency}</div>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    <Button
-                      size="sm"
-                      className="rounded-sm font-bold skew-x-[-8deg] h-9 px-5 shadow-[3px_3px_0_0_hsl(0,0%,15%)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_0_hsl(0,0%,15%)] transition-all"
-                      onClick={() => {
-                        if (!hasHandle) { setSetupOpen(true); return; }
-                        setClaimingId(bounty.id);
-                      }}
-                      disabled={claimMutation.isPending && claimingId === bounty.id}
-                    >
-                      <div className="skew-x-[8deg] flex items-center gap-1.5">
-                        Claim <ArrowRight className="h-3.5 w-3.5" />
-                      </div>
-                    </Button>
-                    <Link href={`/bounties/${bounty.id}`}>
-                      <Button size="sm" variant="ghost" className="rounded-sm font-mono text-xs uppercase h-7 w-full">
-                        Details
+                  {/* Reward + actions */}
+                  <div className="flex items-center gap-4 px-5 py-4 border-t-2 md:border-t-0 md:border-l-2 border-border bg-secondary/10 shrink-0">
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-primary">{bounty.reward}</div>
+                      <div className="text-xs font-mono text-muted-foreground">{bounty.currency}</div>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Button
+                        size="sm"
+                        className="rounded-sm font-bold skew-x-[-8deg] h-9 px-5 shadow-[3px_3px_0_0_hsl(0,0%,15%)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0_0_hsl(0,0%,15%)] transition-all"
+                        onClick={() => {
+                          if (!hasHandle) { setSetupOpen(true); return; }
+                          setClaimingId(bounty.id);
+                        }}
+                        disabled={claimMutation.isPending && claimingId === bounty.id}
+                      >
+                        <div className="skew-x-[8deg] flex items-center gap-1.5">
+                          Claim <ArrowRight className="h-3.5 w-3.5" />
+                        </div>
                       </Button>
-                    </Link>
+                      <Link href={`/bounties/${bounty.id}`}>
+                        <Button size="sm" variant="ghost" className="rounded-sm font-mono text-xs uppercase h-7 w-full">
+                          Details
+                        </Button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>
@@ -408,7 +506,7 @@ export function Earn() {
             </DialogDescription>
           </DialogHeader>
           {claimingId && (() => {
-            const b = sortedOpen.find(x => x.id === claimingId);
+            const b = sorted.find(x => x.id === claimingId);
             return b ? (
               <div className="space-y-6 pt-2">
                 <div className="p-4 border-2 border-border rounded-sm bg-secondary/20">
