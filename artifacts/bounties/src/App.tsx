@@ -8,6 +8,7 @@ import { BountiesList } from "@/pages/bounties/index";
 import { BountyNew } from "@/pages/bounties/new";
 import { BountyDetail } from "@/pages/bounties/[id]";
 import { Stats } from "@/pages/stats";
+import { Earn } from "@/pages/earn";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
@@ -20,6 +21,7 @@ function Router() {
         <Route path="/bounties" component={BountiesList} />
         <Route path="/bounties/new" component={BountyNew} />
         <Route path="/bounties/:id" component={BountyDetail} />
+        <Route path="/earn" component={Earn} />
         <Route path="/stats" component={Stats} />
         <Route component={NotFound} />
       </Switch>

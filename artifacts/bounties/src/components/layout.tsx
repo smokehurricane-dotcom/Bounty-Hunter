@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Target, Trophy, Activity, Plus } from "lucide-react";
+import { Target, Trophy, Activity, Plus, Crosshair } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function Layout({ children }: { children: ReactNode }) {
@@ -9,6 +9,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const navItems = [
     { href: "/", label: "Dashboard", icon: Activity },
     { href: "/bounties", label: "Bounties", icon: Target },
+    { href: "/earn", label: "Earn", icon: Crosshair },
     { href: "/stats", label: "Stats", icon: Trophy },
   ];
 
